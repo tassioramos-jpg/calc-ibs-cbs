@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado: Sua Matriz Tributária 2026</title>
+    <style>
+        /* --- ESTILOS GERAIS (Identidade Visual do Escritório) --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f6f8; color: #333; }
+        header { background-color: #003366; color: white; padding: 20px 0; text-align: center; }
+        h1 { margin: 0; font-size: 1.8rem; }
+        h2 { color: #003366; border-bottom: 2px solid #bda26c; padding-bottom: 10px; margin-top: 30px; }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        
+        /* --- CARD DA CALCULADORA --- */
+        .calculator-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: -40px; position: relative; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .input-group select, .input-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        
+        .btn-calcular { width: 100%; padding: 15px; background-color: #bda26c; color: #003366; border: none; font-weight: bold; font-size: 18px; cursor: pointer; border-radius: 4px; margin-top: 10px; transition: 0.3s; }
+        .btn-calcular:hover { background-color: #a8905d; }
+
+        /* --- ÁREA DE RESULTADOS --- */
+        #resultado-box { display: none; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; animation: fadeIn 0.5s; }
+        
+        .comparativo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .card-cenario { padding: 20px; border-radius: 6px; text-align: center; }
+        .cenario-atual { background-color: #e9ecef; border: 1px solid #ced4da; }
+        .cenario-novo { background-color: #d4edda; border: 1px solid #c3e6cb; }
+        
+        .percentual-destaque { font-size: 2.5rem; font-weight: bold; display: block; margin: 10px 0; }
+        .valor-monetario { font-size: 1.2rem; color: #555; }
+        
+        .aviso-impacto { padding: 15px; border-radius: 5px; margin-top: 15px; font-size: 0.95em; line-height: 1.5; }
+        .impacto-negativo { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .impacto-positivo { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* --- RELATÓRIO TÉCNICO --- */
+        .relatorio-tecnico { background: white; padding: 30px; margin-top: 30px; border-radius: 8px; }
+        .topico-tecnico { margin-bottom: 20px; }
+        .topico-tecnico h3 { color: #003366; font-size: 1.2rem; margin-bottom: 8px; }
+
+        .cta-final { text-align: center; margin: 40px 0; }
+        .btn-whatsapp { background-color: #25d366; color: white; padding: 15px 30px; text-decoration: none; font-weight: bold; border-radius: 50px; display: inline-block; font-size: 18px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @media (max-width: 600px) { .comparativo-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Simulador de Impacto Tributário (LC 214/2025)</h1>
+        <p>Análise preliminar baseada no Texto Aprovado da Reforma</p>
+    </div>
+</header>
+
+<div class="container">
+    
+    <div class="calculator-card">
+        <p style="margin-top:0; color:#666;">Configure seu cenário para visualizar a projeção de carga tributária na vigência plena (pós-transição).</p>
+        
+        <div class="input-group">
+            <label for="setor">Selecione seu Setor (Regra CNAE):</label>
+            <select id="setor">
+                <option value="padrao">Comércio ou Indústria Geral (Alíquota Padrão)</option>
+                <option value="profissional">Profissões Regulamentadas (Adv, Eng, Arq - Redução 30%)</option>
+                <option value="saude_educacao">Saúde e Educação (Redução 60%)</option>
+                <option value="agro">Agropecuária / Cesta Básica (Isenção ou Redução)</option>
+                <option value="servicos_gerais">Outros Serviços (Academia, Marketing, TI - Alíquota Padrão)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="regime_atual">Regime Atual:</label>
+            <select id="regime_atual">
+                <option value="presumido">Lucro Presumido</option>
+                <option value="simples">Simples Nacional</option>
+                <option value="real">Lucro Real</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="faturamento">Faturamento Mensal Estimado (R$):</label>
+            <input type="number" id="faturamento" placeholder="Ex: 50000" />
+        </div>
+
+        <button class="btn-calcular" onclick="calcularImposto()">Gerar Relatório de Impacto</button>
+
+        <div id="resultado-box">
+            
+            <div class="comparativo-grid">
+                <div class="card-cenario cenario-atual">
+                    <h3>Cenário Estimado HOJE</h3>
+                    <span class="percentual-destaque" id="perc-atual">--%</span>
+                    <div class="valor-monetario" id="val-atual">R$ 0,00</div>
+                    <small>Carga aprox. sobre consumo (PIS/COFINS/ISS/ICMS)</small>
+                </div>
+
+                <div class="card-cenario cenario-novo">
+                    <h3>Cenário REFORMA (2027+)</h3>
+                    <span class="percentual-destaque" id="perc-novo">--%</span>
+                    <div class="valor-monetario" id="val-novo">R$ 0,00</div>
+                    <small>Soma de IBS + CBS (IVA Dual)</small>
+                </div>
+            </div>
+
+            <div id="box-analise" class="aviso-impacto">
+                </div>
+
+        </div>
+    </div>
+
+    <div class="relatorio-tecnico">
+        <h2>Entenda a Mudança Estrutural (LC 214/2025)</h2>
+        
+        
+
+        <div class="topico-tecnico">
+            <h3>1. O Ano de 2026: Fase de Calibragem</h3>
+            <p>Em 2026, teremos apenas uma alíquota de teste de <strong>1% (0,9% CBS + 0,1% IBS)</strong>. Este valor será compensado com o PIS/COFINS que você já paga. O perigo real não é o custo, mas a <strong>conformidade</strong>: a classificação errada do seu produto/serviço pode travar a emissão de notas fiscais.</p>
+        </div>
+
+        <div class="topico-tecnico">
+            <h3>2. O "Split Payment" (Impacto no Caixa)</h3>
+            
+            <p>A maior revolução é tecnológica. Com o <em>Split Payment</em>, o imposto será retido <strong>no momento do pagamento</strong> (cartão/pix). O dinheiro do imposto não transita mais pela sua conta por dias ou semanas. Isso exige um planejamento de fluxo de caixa robusto para evitar quebra de liquidez.</p>
+        </div>
+
+        <div class="topico-tecnico">
+            <h3>3. Dilema do Simples Nacional</h3>
+            <p>Empresas no Simples não são obrigadas a mudar, mas correm risco comercial. Se você vende para outras empresas (B2B), elas podem parar de comprar de você se você não transferir créditos integrais de IBS/CBS. A solução pode ser o "Regime Híbrido" (pagar imposto por fora do DAS).</p>
+        </div>
+    </div>
+
+    <div class="cta-final">
+        <p>Este simulador apresenta uma estimativa. A realidade exige análise do seu NCM/CNAE e estrutura de custos.</p>
+        <a href="https://wa.me/55SEUNUMEROAQUI" class="btn-whatsapp">Agendar Análise Estratégica Profunda</a>
+    </div>
+
+</div>
+
+<script>
+    function calcularImposto() {
+        // 1. Captura de Dados
+        const setor = document.getElementById('setor').value;
+        const regime = document.getElementById('regime_atual').value;
+        const faturamento = parseFloat(document.getElementById('faturamento').value) || 0;
+
+        // 2. Definição de Alíquotas (Estimativas para fins didáticos)
+        let aliqNova = 0;
+        let aliqAtual = 0;
+        let analiseTexto = "";
+        let classeImpacto = "";
+
+        // ALÍQUOTA NOVA (BASE 26.5% - Estimativa Ministério da Fazenda)
+        const ALIQUOTA_PADRAO = 26.5;
+        
+        switch(setor) {
+            case 'padrao': // Indústria/Comércio
+                aliqNova = ALIQUOTA_PADRAO;
+                break;
+            case 'profissional': // Advogados, Eng, etc (Redução 30%)
+                aliqNova = ALIQUOTA_PADRAO * 0.70; // 18.55%
+                break;
+            case 'saude_educacao': // Redução 60%
+                aliqNova = ALIQUOTA_PADRAO * 0.40; // 10.6%
+                break;
+            case 'agro': // Isenção ou Redução Alta
+                aliqNova = 0; // Simplificação para Cesta Básica
+                break;
+            case 'servicos_gerais': // Serviços sem regulamentação específica
+                aliqNova = ALIQUOTA_PADRAO;
+                break;
+        }
+
+        // ALÍQUOTA ATUAL ESTIMADA (Simplificação para comparação)
+        if (regime === 'simples') {
+            aliqAtual = 10; // Média efetiva do Simples
+        } else if (regime === 'presumido') {
+            // Se for serviço no Presumido é baixo (3.65% + ISS). Se for Comércio é mais alto.
+            if (setor === 'servicos_gerais' || setor === 'profissional' || setor === 'saude_educacao') {
+                aliqAtual = 8.65; // Aprox (3.65 PIS/COFINS + 5 ISS)
+            } else {
+                aliqAtual = 12; // Aprox Comércio
+            }
+        } else { // Lucro Real
+            aliqAtual = 14.25; // 9.25% PIS/COFINS + média ICMS/ISS não cumulativo (difícil precisar sem dados)
+        }
+
+        // 3. Cálculos Financeiros
+        const valorAtual = faturamento * (aliqAtual / 100);
+        const valorNovo = faturamento * (aliqNova / 100);
+
+        // 4. Lógica de Texto da Análise (Inteligência do Relatório)
+        
+        if (regime === 'presumido' && (setor === 'servicos_gerais' || setor === 'profissional')) {
+            classeImpacto = "impacto-negativo";
+            analiseTexto = "<strong>⚠️ ALERTA DE ALTO IMPACTO:</strong> Sua empresa está no grupo mais afetado. Hoje, no Lucro Presumido, você paga uma alíquota baixa sobre serviços. Com a Reforma, a carga sobre o consumo saltará significativamente (de ~" + aliqAtual + "% para " + aliqNova.toFixed(1) + "%). Diferente da indústria, serviços têm poucos créditos para abater. <strong>Ação Recomendada:</strong> Avaliar migração para Simples Nacional ou renegociação de preços para 2026/2027.";
+        } 
+        else if (setor === 'saude_educacao') {
+            classeImpacto = "impacto-positivo";
+            analiseTexto = "<strong>✅ SETOR PROTEGIDO:</strong> A LC 214/2025 garantiu redutor de 60% para sua atividade. Embora a alíquota nominal suba, a possibilidade de tomar créditos sobre insumos (energia, equipamentos) pode equilibrar a conta. Atenção à correta classificação dos serviços para não perder o benefício.";
+        }
+        else if (regime === 'simples') {
+            classeImpacto = "impacto-negativo"; // Amarelo/Atenção
+            analiseTexto = "<strong>⚠️ O DILEMA DO SIMPLES:</strong> Sua carga tributária direta pode não mudar, mas seus clientes (se forem empresas) perderão competitividade ao comprar de você, pois você transfere pouco crédito. <strong>Risco:</strong> Grandes clientes podem exigir que você migre para o Regime Híbrido ou pedir desconto.";
+        }
+        else if (setor === 'agro') {
+            classeImpacto = "impacto-positivo";
+            analiseTexto = "<strong>✅ SEGURANÇA ALIMENTAR:</strong> Seus produtos compõem a Cesta Básica Nacional ou cadeia de insumos estratégicos, garantindo alíquota Zero ou Reduzida. O foco deve ser a gestão de créditos acumulados na compra de máquinas e insumos.";
+        }
+        else {
+            analiseTexto = "<strong>ℹ️ ANÁLISE GERAL:</strong> Sua atividade entra na regra geral de não cumulatividade plena. O aumento da alíquota nominal para " + aliqNova.toFixed(1) + "% deve ser compensado pelo fim do 'imposto sobre imposto' e crédito amplo nas suas compras. O fluxo de caixa será impactado pelo Split Payment.";
+        }
+
+        // 5. Atualização da Tela
+        document.getElementById('perc-atual').innerText = aliqAtual.toFixed(1) + "%";
+        document.getElementById('val-atual').innerText = valorAtual.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        
+        document.getElementById('perc-novo').innerText = aliqNova.toFixed(1) + "%";
+        document.getElementById('val-novo').innerText = valorNovo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        const boxAnalise = document.getElementById('box-analise');
+        boxAnalise.innerHTML = analiseTexto;
+        boxAnalise.className = "aviso-impacto " + classeImpacto;
+
+        document.getElementById('resultado-box').style.display = 'block';
+        
+        // Scroll suave até o resultado
+        document.getElementById('resultado-box').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

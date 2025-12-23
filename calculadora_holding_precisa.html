@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Avançado | Dr. Tássio Souza Ramos</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        h1, h2, h3 { font-family: 'Merriweather', serif; }
+        .input-field { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; outline: none; transition: all 0.2s; background: #fff; }
+        .input-field:focus { border-color: #10b981; ring: 2px; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+        .result-card { transition: all 0.3s ease; }
+        .detail-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+        .detail-row.total { border-top: 2px solid #e2e8f0; margin-top: 8px; padding-top: 8px; font-weight: 800; color: #1e293b; font-size: 1.1rem; border-bottom: none; }
+        .app-header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 1.5rem 0; }
+    
+    /* --- INICIO DO CODIGO CSS --- */
+
+/* 1. Ativa a rolagem suave na página inteira */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 2. Estilo do Botão de Chamada (Topo do site) */
+.btn-cta-imposto {
+  background-color: #003366; /* Azul Marinho Profissional */
+  color: #ffffff;
+  padding: 15px 30px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  border: 1px solid #003366;
+  display: inline-block;
+}
+
+.btn-cta-imposto:hover {
+  background-color: #ffffff;
+  color: #003366;
+  border: 1px solid #003366;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* 3. A "Caixa" do Formulário (Para não quebrar o design do site) */
+.secao-calculo-wrapper {
+  background-color: #f4f6f8; /* Cinza muito suave para destacar a seção */
+  padding: 60px 20px;
+  border-top: 1px solid #e1e4e8;
+  border-bottom: 1px solid #e1e4e8;
+  margin-top: 40px; /* Separa do conteúdo anterior */
+  margin-bottom: 40px; /* Separa do rodapé */
+}
+
+.form-container-imposto {
+  max-width: 600px;
+  margin: 0 auto; /* Centraliza a caixa */
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+  font-family: Arial, sans-serif;
+}
+
+.form-container-imposto h2 {
+  color: #003366;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #bda26c; /* Detalhe Dourado/Bege (comum em Direito) */
+  display: inline-block;
+  padding-bottom: 5px;
+}
+
+.form-intro {
+  color: #555;
+  margin-bottom: 25px;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+/* 4. Estilo dos Campos de Texto e Seleção */
+.campo-grupo {
+  margin-bottom: 20px;
+}
+
+.campo-grupo label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.campo-grupo input[type="text"],
+.campo-grupo select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  box-sizing: border-box; /* Garante que o padding não aumente a largura total */
+}
+
+/* Dica do CNAE */
+.aviso-cnae {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.85em;
+  color: #0056b3;
+  background-color: #eef6fc;
+  padding: 8px;
+  border-radius: 4px;
+  border-left: 4px solid #0056b3;
+}
+
+/* 5. Botão de Enviar (Verde para confirmar ação) */
+.btn-submit-imposto {
+  width: 100%;
+  padding: 15px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-submit-imposto:hover {
+  background-color: #218838;
+}
+
+/* --- FIM DO CODIGO CSS --- */</style>
+</head>
+<body class="text-slate-800">
+
+    <header class="app-header shadow-lg mb-8">
+        <div class="max-w-6xl mx-auto px-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">Simulador Tributário 2026</h1>
+                <p class="text-xs text-blue-200 opacity-80">Atualizado conforme Lei nº 15.270/2025</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden md:block">
+                    <p class="text-sm font-bold">Dr. Tássio Souza Ramos</p>
+                    <p class="text-[10px] opacity-70">OAB/SP 453.663</p>
+                </div>
+                <div class="w-12 h-12 rounded-full border-2 border-white overflow-hidden bg-slate-300">
+                    <img src="tassio.jpg" alt="Dr. Tássio" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="#calculo-tributario" class="btn-cta-imposto">
+                Calcule o imposto de sua atividade
+            </a>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 pb-12">
+        <div class="grid lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2 border-b pb-4">
+                        Parâmetros da Carteira
+                    </h3>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase">Receita Bruta Mensal</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-3 text-slate-400 font-bold">R$</span>
+                                <input type="number" id="receita" value="55000" class="input-field pl-10 font-bold text-slate-700" oninput="calcular()">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase">Nº Imóveis</label>
+                                <input type="number" id="qtdImoveis" value="4" class="input-field" oninput="calcular()">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase">Tx. Adm (%)</label>
+                                <input type="number" id="txAdm" value="10" class="input-field" oninput="calcular()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase">Despesas Dedutíveis</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-3 text-slate-400">R$</span>
+                                <input type="number" id="despesas" value="0" placeholder="IPTU Pago pelo Dono" class="input-field pl-10" oninput="calcular()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-xs text-indigo-900 space-y-2">
+                    <p class="font-bold border-b border-indigo-200 pb-1 mb-2">Novas Regras (Lei 15.270):</p>
+                    <div class="flex justify-between"><span>Isenção PF:</span> <strong>Até R$ 5.000,00</strong></div>
+                    <div class="flex justify-between"><span>Taxação Dividendos:</span> <strong>10% (se > 50k/mês)</strong></div>
+                    <div class="flex justify-between"><span>IBS+CBS (Estimado):</span> <strong>26.5% (Redutor 70%)</strong></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="h-48">
+                        <canvas id="chartResultados"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    
+                    <div class="result-card bg-white p-5 rounded-xl border-t-4 border-red-500 shadow-sm">
+                        <h4 class="font-bold text-slate-800 mb-2">Pessoa Física</h4>
+                        <div class="space-y-2">
+                            <div class="detail-row"><span>Base IRPF:</span> <span id="basePF" class="font-mono">R$ 0,00</span></div>
+                            <div class="detail-row">
+                                <span>IRPF (Lei 15.270):</span> 
+                                <span id="valIRPF" class="font-mono text-red-600">R$ 0,00</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="flex items-center gap-1">IBS/CBS <span id="tagIBS" class="hidden text-[9px] bg-red-600 text-white px-1 rounded">INCIDE</span></span> 
+                                <span id="valIBSPF" class="font-mono text-red-600">R$ 0,00</span>
+                            </div>
+                            <div class="detail-row total">
+                                <span>TOTAL</span>
+                                <span id="totalPF">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card bg-white p-5 rounded-xl border-t-4 border-blue-500 shadow-sm">
+                        <h4 class="font-bold text-slate-800 mb-2">Holding (Nova)</h4>
+                        <div class="space-y-2">
+                            <div class="detail-row"><span>Tributos PJ:</span> <span id="tribPJNovo" class="font-mono">R$ 0,00</span></div>
+                            <div class="detail-row relative">
+                                <span class="flex items-center gap-1">Div. Tax (10%) <span class="text-[9px] bg-yellow-100 text-yellow-700 px-1 rounded cursor-help" title="Incide sobre dividendos > R$ 50k (Art. 6º-A Lei 15.270)">?</span></span>
+                                <span id="divTaxNovo" class="font-mono text-orange-600">R$ 0,00</span>
+                            </div>
+                            <div class="detail-row total">
+                                <span>TOTAL</span>
+                                <span id="totalNovo">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card bg-green-50 p-5 rounded-xl border-t-4 border-green-500 shadow-sm relative">
+                        <div class="absolute top-2 right-2 text-[9px] font-bold text-green-800 border border-green-200 px-1 rounded bg-white">ART. 487</div>
+                        <h4 class="font-bold text-slate-800 mb-2">Holding (Antiga)</h4>
+                        <div class="space-y-2">
+                            <div class="detail-row"><span>Tributos PJ:</span> <span id="tribPJAntigo" class="font-mono">R$ 0,00</span></div>
+                            <div class="detail-row">
+                                <span>Div. Tax (10%):</span>
+                                <span id="divTaxAntigo" class="font-mono text-orange-600">R$ 0,00</span>
+                            </div>
+                            <div class="detail-row total">
+                                <span>TOTAL</span>
+                                <span id="totalAntigo">R$ 0,00</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-2 border-t border-green-200">
+                            <p class="text-xs text-slate-500">Economia mensal:</p>
+                            <p id="economiaMensal" class="text-lg font-bold text-green-700">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="boxAnalise" class="bg-slate-800 text-white p-6 rounded-lg text-sm leading-relaxed border-l-4 border-yellow-500 shadow-lg"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let myChart = null;
+        const formatar = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        // --- LÓGICA LEI 15.270 (PF) ---
+        function calcularIRPFPessoasFisica(base) {
+            // 1. Calcular Imposto pela Tabela Progressiva Padrão (Vigente/Estimada)
+            let impostoBruto = 0;
+            if (base <= 2259.20) impostoBruto = 0;
+            else if (base <= 2826.65) impostoBruto = (base * 0.075) - 169.44;
+            else if (base <= 3751.05) impostoBruto = (base * 0.150) - 381.44;
+            else if (base <= 4664.68) impostoBruto = (base * 0.225) - 662.77;
+            else impostoBruto = (base * 0.275) - 896.00;
+
+            // 2. Aplicar Redutor da Lei 15.270 (Art. 3º-A)
+            // Faixa 1: Até 5.000 -> Redução total (Imposto = 0)
+            if (base <= 5000.00) return 0;
+
+            // Faixa 2: 5.000,01 a 7.350 -> Redução Decrescente
+            if (base <= 7350.00) {
+                // Fórmula da Lei: R$ 978,62 - (0,133145 x Rendimento)
+                const redutor = 978.62 - (0.133145 * base);
+                let impostoFinal = impostoBruto - redutor;
+                return Math.max(0, impostoFinal); // Não pode ser negativo
+            }
+
+            // Faixa 3: Acima de 7.350 -> Sem redução especial (Paga tabela cheia)
+            return impostoBruto;
+        }
+
+        function calcular() {
+            const receitaBruta = parseFloat(document.getElementById('receita').value) || 0;
+            const qtdImoveis = parseFloat(document.getElementById('qtdImoveis').value) || 0;
+            const txAdmPerc = parseFloat(document.getElementById('txAdm').value) || 0;
+            const despesasDedutiveis = parseFloat(document.getElementById('despesas').value) || 0;
+
+            // --- CÁLCULO PF ---
+            const valorTxAdm = receitaBruta * (txAdmPerc / 100);
+            const baseCalculoIRPF = Math.max(0, receitaBruta - valorTxAdm - despesasDedutiveis);
+            const irpfDevido = calcularIRPFPessoasFisica(baseCalculoIRPF);
+
+            // Gatilho IVA (LCP 214): >240k/ano E >3 imóveis
+            const receitaAnual = receitaBruta * 12;
+            const incideIBS = (receitaAnual > 240000 && qtdImoveis > 3);
+            const ibsCbsPF = incideIBS ? (receitaBruta * 0.0795) : 0;
+            const totalPF = irpfDevido + ibsCbsPF;
+
+            // --- CÁLCULO PJ (HOLDING) ---
+            const basePresumida = receitaBruta * 0.32;
+            let irpj = basePresumida * 0.15;
+            if (basePresumida > 20000) irpj += (basePresumida - 20000) * 0.10;
+            const csll = basePresumida * 0.09;
+            const rendaPJ = irpj + csll;
+
+            // Cenário Novo (IBS 7.95%) vs Antigo (PIS/COFINS 3.65%)
+            const consumoNovo = receitaBruta * 0.0795;
+            const consumoAntigo = receitaBruta * 0.0365;
+
+            const impostosPJNovo = rendaPJ + consumoNovo;
+            const impostosPJAntigo = rendaPJ + consumoAntigo;
+
+            // --- TAXAÇÃO DE DIVIDENDOS (LEI 15.270 - ART 6º-A) ---
+            // Lucro Líquido Disponível para distribuição
+            const lucroLiquidoNovo = receitaBruta - impostosPJNovo - valorTxAdm; // Desconta imposto e custo adm
+            const lucroLiquidoAntigo = receitaBruta - impostosPJAntigo - valorTxAdm;
+
+            // Se distribuir > 50k, paga 10% sobre o TOTAL
+            let divTaxNovo = 0;
+            if (lucroLiquidoNovo > 50000) {
+                divTaxNovo = lucroLiquidoNovo * 0.10;
+            }
+
+            let divTaxAntigo = 0;
+            if (lucroLiquidoAntigo > 50000) {
+                divTaxAntigo = lucroLiquidoAntigo * 0.10;
+            }
+
+            const totalFinalPJNovo = impostosPJNovo + divTaxNovo;
+            const totalFinalPJAntigo = impostosPJAntigo + divTaxAntigo;
+
+            // --- UI UPDATE ---
+            document.getElementById('basePF').innerText = formatar(baseCalculoIRPF);
+            document.getElementById('valIRPF').innerText = formatar(irpfDevido);
+            document.getElementById('valIBSPF').innerText = formatar(ibsCbsPF);
+            document.getElementById('totalPF').innerText = formatar(totalPF);
+
+            if(incideIBS) document.getElementById('tagIBS').classList.remove('hidden');
+            else document.getElementById('tagIBS').classList.add('hidden');
+
+            // PJ
+            document.getElementById('tribPJNovo').innerText = formatar(impostosPJNovo);
+            document.getElementById('divTaxNovo').innerText = formatar(divTaxNovo);
+            document.getElementById('totalNovo').innerText = formatar(totalFinalPJNovo);
+
+            document.getElementById('tribPJAntigo').innerText = formatar(impostosPJAntigo);
+            document.getElementById('divTaxAntigo').innerText = formatar(divTaxAntigo);
+            document.getElementById('totalAntigo').innerText = formatar(totalFinalPJAntigo);
+
+            // Economia e Análise
+            const economia = totalPF - totalFinalPJAntigo;
+            const elEcon = document.getElementById('economiaMensal');
+            elEcon.innerText = formatar(economia);
+            elEcon.className = economia > 0 ? "text-lg font-bold text-green-700" : "text-lg font-bold text-red-600";
+
+            let analise = "";
+            if (incideIBS) {
+                analise = `<strong class="text-yellow-400 block mb-1">⚠️ RISCO CRÍTICO DE IVA NA PF</strong>
+                O cliente paga IRPF + 7,95% de IBS/CBS na Pessoa Física. Mesmo com a taxação de dividendos na Holding (se houver), a estrutura societária protegida (Art. 487) tende a ser muito mais eficiente.`;
+            } else if (divTaxAntigo > 0) {
+                analise = `<strong class="text-orange-400 block mb-1">ℹ️ ATENÇÃO: TAXAÇÃO DE DIVIDENDOS</strong>
+                Como o lucro mensal supera R$ 50 mil, a Lei 15.270 aplica 10% de retenção na distribuição. Ainda assim, compare o total final: a Holding pode vencer pela eficiência na base de cálculo.`;
+            } else if (economia > 0) {
+                analise = `<strong class="text-green-400 block mb-1">✓ VANTAGEM HOLDING</strong>
+                Mesmo com a isenção de IRPF até R$ 5k, para este volume de receita a Holding é mais econômica.`;
+            } else {
+                analise = `<strong class="text-blue-400 block mb-1">ℹ️ PESSOA FÍSICA VANTAJOSA</strong>
+                Para esta faixa de renda, a isenção ampliada da Lei 15.270 torna a Pessoa Física mais barata. Não há necessidade de Holding tributária no momento.`;
+            }
+            document.getElementById('boxAnalise').innerHTML = analise;
+
+            atualizarGrafico(totalPF, totalFinalPJNovo, totalFinalPJAntigo);
+        }
+
+        function atualizarGrafico(v1, v2, v3) {
+            const ctx = document.getElementById('chartResultados').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Pessoa Física', 'Holding (Nova)', 'Holding (Art. 487)'],
+                    datasets: [{
+                        label: 'Custo Total Mensal (R$)',
+                        data: [v1, v2, v3],
+                        backgroundColor: ['#ef4444', '#3b82f6', '#22c55e']
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true }, y: { grid: { display: false } } }
+                }
+            });
+        }
+
+        window.onload = calcular;
+    </script>
+<section id="calculo-tributario" class="secao-calculo-wrapper">
+    <div class="form-container-imposto">
+        <h2>Análise Tributária Gratuita</h2>
+        <p class="form-intro">
+            Para acessar a <strong>Calculadora de Imposto Personalizada</strong>, preencha seu cadastro abaixo. O acesso será liberado imediatamente após o clique.
+        </p>
+
+        <form id="meu-formulario" action="https://formspree.io/f/xkowplpp" method="POST">
+            
+            <input type="hidden" name="_subject" value="Novo Lead: Acesso à Calculadora Tributária">
+
+            <div class="campo-grupo">
+                <label for="nome">Nome Completo:</label>
+                <input type="text" id="nome" name="nome" placeholder="Seu nome ou da sua empresa" required>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="email">Seu melhor E-mail:</label>
+                <input type="email" id="email" name="email" placeholder="exemplo@email.com" required>
+                <small style="color: #666; font-size: 0.8em;">Dados seguros.</small>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+            <div class="campo-grupo">
+                <label for="atividade">Qual é a sua atividade?</label>
+                <input type="text" id="atividade" name="atividade" placeholder="Ex: Clínica Médica, Comércio de Roupas..." required>
+                <small class="aviso-cnae">
+                    ℹ️ <strong>Importante:</strong> Se souber o <strong>CNAE</strong>, insira aqui.
+                </small>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="faturamento">Faturamento Médio MENSAL:</label>
+                <select id="faturamento" name="faturamento" required>
+                    <option value="" disabled selected>Selecione uma faixa de valor...</option>
+                    <option value="50k-150k">R$ 50.000 a R$ 150.000</option>
+                    <option value="150k-300k">R$ 150.001 a R$ 300.000</option>
+                    <option value="300k-500k">R$ 300.001 a R$ 500.000</option>
+                    <option value="500k-1kk">R$ 500.001 a R$ 1.000.000</option>
+                    <option value="Acima-1kk">Acima de R$ 1.000.000</option>
+                </select>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="regime">Regime Tributário Atual:</label>
+                <select id="regime" name="regime" required>
+                    <option value="" disabled selected>Como sua empresa paga imposto hoje?</option>
+                    <option value="Simples Nacional">Simples Nacional</option>
+                    <option value="Lucro Presumido">Lucro Presumido</option>
+                    <option value="Lucro Real">Lucro Real</option>
+                    <option value="Nao sei">Não tenho certeza</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit-imposto" id="btn-enviar">
+                Liberar Acesso à Calculadora >>
+            </button>
+            
+            <p id="msg-aguarde" style="display:none; text-align:center; color:#003366; font-weight:bold; margin-top:10px;">
+                Processando seus dados e acessando a calculadora...
+            </p>
+
+        </form>
+    </div>
+</section>
+
+<script>
+    var form = document.getElementById("meu-formulario");
+    
+    async function handleSubmit(event) {
+        event.preventDefault(); // Impede o envio padrão que estava travando
+        
+        // Mostra mensagem de "Aguarde" e muda botão
+        var status = document.getElementById("msg-aguarde");
+        var botao = document.getElementById("btn-enviar");
+        status.style.display = "block";
+        botao.innerHTML = "Carregando...";
+        botao.disabled = true;
+
+        var data = new FormData(event.target);
+        
+        // Envia os dados para o Formspree silenciosamente
+        fetch(event.target.action, {
+            method: form.method,
+            body: data,
+            headers: {
+                'Accept': 'application/json'
+            }
+        }).then(response => {
+            // SUCESSO: Redireciona para a calculadora
+            window.location.href = "calculadora.html";
+        }).catch(error => {
+            // ERRO (Mesmo com erro de rede, vamos liberar a calculadora para não frustrar o usuário)
+            console.log("Erro no envio, mas redirecionando:", error);
+            window.location.href = "calculadora.html";
+        });
+    }
+    
+    form.addEventListener("submit", handleSubmit);
+</script>
+</section>
+</body>
+</html>
